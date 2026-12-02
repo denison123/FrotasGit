@@ -184,12 +184,6 @@
                             <label class="form-label fw-bold text-secondary mb-1">Cidade / Localidade</label>
                             <select id="filtroCidade" onchange="filtrarVeiculos()" class="form-select">
                                 <option value="">Todas as cidades</option>
-                                <option value="Belém">Belém</option>
-                                <option value="Marabá">Marabá</option>
-                                <option value="Castanhal">Castanhal</option>
-                                <option value="Santarém">Santarém</option>
-                                <option value="Altamira">Altamira</option>
-                                <option value="São Luis">São Luis</option>
                             </select>
                         </div>
                         <div class="col-md-3">
@@ -406,6 +400,9 @@
                 const res = await fetch(`${API_URL}/veiculos`);
                 todosVeiculosGlobal = await res.json();
 
+                // Preenche dinamicamente o select de cidades com todas as localidades do banco
+                preencherFiltroLocalidades(todosVeiculosGlobal);
+
                 // Renderiza o Dashboard
                 renderizarDashboard(todosVeiculosGlobal);
 
@@ -429,6 +426,21 @@
             } catch (err) {
                 console.error('Erro ao carregar veículos:', err);
             }
+        }
+
+        function preencherFiltroLocalidades(veiculos) {
+            const selectCidade = document.getElementById('filtroCidade');
+            if (!selectCidade) return;
+
+            // Extrai valores únicos do campo localidade e ordena de A a Z
+            const localidadesUnicas = [...new Set(
+                veiculos.map(v => (v.localidade || 'Belém').trim())
+            )].sort((a, b) => a.localeCompare(b));
+
+            selectCidade.innerHTML = '<option value="">Todas as cidades</option>';
+            localidadesUnicas.forEach(cidade => {
+                selectCidade.innerHTML += `<option value="${cidade}">${cidade}</option>`;
+            });
         }
 
         // Função para renderizar cards nos containers
@@ -534,7 +546,7 @@
             try {
                 const res = await fetch(`${API_URL}/veiculos`, {
                     method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
+                    headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(payload)
                 });
 
@@ -569,7 +581,7 @@
             try {
                 const res = await fetch(`${API_URL}/abastecimentos`, {
                     method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
+                    headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(payload)
                 });
 
@@ -597,7 +609,7 @@
             try {
                 const res = await fetch(`${API_URL}/avarias`, {
                     method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
+                    headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(payload)
                 });
 
@@ -618,8 +630,8 @@
             try {
                 const response = await fetch(`/api/avarias/${idAvaria}/status`, {
                     method: 'PATCH',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({status: novoStatus})
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status: novoStatus })
                 });
 
                 const data = await response.json();
@@ -754,7 +766,7 @@
                         backgroundColor: ['#198754', '#ffc107']
                     }]
                 },
-                options: {responsive: true, maintainAspectRatio: false}
+                options: { responsive: true, maintainAspectRatio: false }
             });
 
             const contagemLocalidades = {};
@@ -777,7 +789,7 @@
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    plugins: {legend: {display: false}},
+                    plugins: { legend: { display: false } },
                     scales: {
                         x: {
                             ticks: {
@@ -791,7 +803,7 @@
                         },
                         y: {
                             beginAtZero: true,
-                            ticks: {stepSize: 1}
+                            ticks: { stepSize: 1 }
                         }
                     }
                 }
@@ -811,8 +823,8 @@
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    plugins: {legend: {display: false}},
-                    scales: {y: {beginAtZero: false}}
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: false } }
                 }
             });
         }
